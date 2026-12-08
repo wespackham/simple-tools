@@ -2412,9 +2412,13 @@ a{color:#0645ad}</style></head><body><header><h1>ITIS 4221 — Final Exam Notes<
 </details><script>
 document.querySelectorAll('summary').forEach(s=>s.addEventListener('click',()=>{setTimeout(()=>{const d=s.parentElement;if(d.open)d.scrollIntoView({behavior:'smooth',block:'start'})},50)}));
 function hl(q){document.querySelectorAll('mark').forEach(m=>{m.replaceWith(document.createTextNode(m.textContent))});
+document.body.normalize();
 if(!q)return;document.querySelectorAll('details').forEach(d=>d.open=true);
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];
-while(walker.nextNode()){if(walker.currentNode.parentElement.closest('nav,#q'))continue;nodes.push(walker.currentNode)}
+while(walker.nextNode()){if(walker.currentNode.parentElement.closest('nav,#q,script,style'))continue;nodes.push(walker.currentNode)}
 const rx=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
-nodes.forEach(n=>{if(rx.test(n.textContent)){const s=document.createElement('span');s.innerHTML=n.textContent.replace(rx,m=>'<mark>'+m+'</mark>');n.replaceWith(s)}})}
+nodes.forEach(n=>{const t=n.textContent;rx.lastIndex=0;if(!rx.test(t))return;
+rx.lastIndex=0;let last=0,m;const frag=document.createDocumentFragment();
+while((m=rx.exec(t))!==null){if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));const mk=document.createElement('mark');mk.textContent=m[0];frag.appendChild(mk);last=m.index+m[0].length;if(rx.lastIndex===m.index)rx.lastIndex++}
+if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));n.replaceWith(frag)})}
 </script><footer style="text-align:center;margin:24px 0 10px;font-family:sans-serif;font-size:.75em;color:#999"><a href="/" style="color:#999">tools.abrupt.app</a></footer></body></html>
